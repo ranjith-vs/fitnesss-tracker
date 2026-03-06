@@ -20,34 +20,22 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  const signUp = async ({ email, password, username, fullName }) => {
+  // Supabase requires an email — we derive one from the username internally
+  const toEmail = (username) => `${username.toLowerCase().trim()}@fittracker.app`
+
+  const signUp = async ({ username, password }) => {
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: toEmail(username),
       password,
-      options: {
-        data: { username, full_name: fullName },
-      },
+      options: { data: { username } },
     })
     return { data, error }
   }
 
-  const signIn = async ({ email, password }) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    return { data, error }
-  }
-
-  const signInWithGoogle = async () => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    })
-    return { data, error }
-  }
-
-  const signInWithGithub = async () => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'github',
-      options: { redirectTo: window.location.origin },
+  const signIn = async ({ username, password }) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: toEmail(username),
+      password,
     })
     return { data, error }
   }
@@ -55,7 +43,7 @@ export function AuthProvider({ children }) {
   const signOut = () => supabase.auth.signOut()
 
   return (
-    <AuthContext.Provider value={{ user, loading, signUp, signIn, signInWithGoogle, signInWithGithub, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   )

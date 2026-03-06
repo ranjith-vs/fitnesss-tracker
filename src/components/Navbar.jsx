@@ -34,7 +34,7 @@ export default function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-400 hidden sm:block truncate max-w-[160px]">{user?.email}</span>
+          <span className="text-xs text-gray-400 hidden sm:block truncate max-w-[160px]">{user?.user_metadata?.username}</span>
           <button
             onClick={signOut}
             className="text-sm text-gray-500 hover:text-red-600 transition border border-gray-200 rounded-md px-3 py-1.5"
